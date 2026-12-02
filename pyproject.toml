@@ -1,6 +1,7 @@
 [project]
 name = "fitwx-mcp"
 version = "1.0.0"
+description = "FitWxMCP Vercel application"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "mcp>=1.9,<2",
@@ -13,4 +14,4 @@ dependencies = [
 ]
 
 [tool.vercel]
-entrypoint = "api.mcp:app"
+entrypoint = "api.router:app"
