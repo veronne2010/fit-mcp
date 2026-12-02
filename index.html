@@ -40,7 +40,7 @@
 </main>
 <script>
 const loginPanel=document.querySelector('#login'), dashboard=document.querySelector('#dashboard'), form=document.querySelector('#loginForm'), errorBox=document.querySelector('#error'), submit=document.querySelector('#submit');
-async function api(action, payload={}){const r=await fetch('/api/ui',{method:action==='status'?'GET':'POST',credentials:'same-origin',headers:action==='status'?{}:{'Content-Type':'application/json'},body:action==='status'?undefined:JSON.stringify({action,...payload})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Errore');return d}
+async function api(action, payload={}){const r=await fetch('/api/ui/',{method:action==='status'?'GET':'POST',credentials:'same-origin',headers:action==='status'?{}:{'Content-Type':'application/json'},body:action==='status'?undefined:JSON.stringify({action,...payload})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Errore');return d}
 function show(auth){loginPanel.style.display=auth?'none':'block';dashboard.style.display=auth?'block':'none'}
 form.addEventListener('submit',async e=>{e.preventDefault();errorBox.classList.add('hidden');submit.disabled=true;submit.textContent='Verifica…';try{await api('login',{username:form.username.value,password:form.password.value});form.reset();show(true)}catch(err){errorBox.textContent=err.message==='invalid_credentials'?'Credenziali non valide.':err.message;errorBox.classList.remove('hidden')}finally{submit.disabled=false;submit.textContent='Accedi'}});
 document.querySelector('#logout').addEventListener('click',async()=>{try{await api('logout')}finally{show(false)}});
