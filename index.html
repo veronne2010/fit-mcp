@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3154">
+  <title>FitWxMCP · Accesso</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172b3a;background:#f3f6f9;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
+    main{width:min(100%,440px);background:white;border:1px solid #dce5ec;border-radius:18px;padding:34px;box-shadow:0 18px 55px #18344d12}
+    .mark{width:46px;height:46px;border-radius:13px;background:#0b3154;color:white;display:grid;place-items:center;font-size:23px;margin-bottom:22px}
+    h1{font-size:25px;margin:0 0 8px;color:#0b3154}p{color:#5b6d7b;line-height:1.55;margin:0 0 24px}
+    label{display:block;font-weight:650;font-size:14px;margin:16px 0 7px}input{width:100%;padding:12px 13px;border:1px solid #cbd7e0;border-radius:9px;font:inherit}
+    input:focus{outline:3px solid #0b315426;border-color:#0b3154}button{width:100%;margin-top:22px;border:0;border-radius:9px;background:#0b3154;color:#fff;padding:13px;font:inherit;font-weight:650;cursor:pointer}
+    button:disabled{opacity:.6;cursor:wait}.error{color:#a32222;background:#fff0f0;padding:10px;border-radius:8px;margin-top:15px;font-size:14px}.hidden{display:none}
+    .meta{font-size:12px;color:#71818d;margin-top:24px;text-align:center}.panel{display:none}.panel h2{color:#0b3154}.status{background:#edf5f0;padding:14px;border-radius:9px;color:#245b3a;margin:18px 0}
+  </style>
+</head>
+<body>
+<main>
+  <div class="mark" aria-hidden="true">⌁</div>
+  <section id="login">
+    <h1>FitWxMCP</h1>
+    <p>Accedi alla dashboard privata. Le credenziali sono riservate all'amministratore del servizio.</p>
+    <form id="loginForm">
+      <label for="username">Nome utente</label><input id="username" name="username" autocomplete="username" required maxlength="256">
+      <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button id="submit" type="submit">Accedi</button>
+      <div id="error" class="error hidden" role="alert"></div>
+    </form>
+  </section>
+  <section id="dashboard" class="panel">
+    <h1>Dashboard FitWxMCP</h1>
+    <div class="status">Autenticazione completata. La sessione è protetta da cookie HttpOnly.</div>
+    <p>La dashboard applicativa verrà collegata ai servizi FitWxMCP nelle successive fasi di migrazione. L'endpoint MCP resta separato e usa il proprio token Bearer.</p>
+    <button id="logout" type="button">Esci</button>
+  </section>
+  <div class="meta">FitWxMCP · Accesso protetto</div>
+</main>
+<script>
+const loginPanel=document.querySelector('#login'), dashboard=document.querySelector('#dashboard'), form=document.querySelector('#loginForm'), errorBox=document.querySelector('#error'), submit=document.querySelector('#submit');
+async function api(action, payload={}){const r=await fetch('/api/ui',{method:action==='status'?'GET':'POST',credentials:'same-origin',headers:action==='status'?{}:{'Content-Type':'application/json'},body:action==='status'?undefined:JSON.stringify({action,...payload})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Errore');return d}
+function show(auth){loginPanel.style.display=auth?'none':'block';dashboard.style.display=auth?'block':'none'}
+form.addEventListener('submit',async e=>{e.preventDefault();errorBox.classList.add('hidden');submit.disabled=true;submit.textContent='Verifica…';try{await api('login',{username:form.username.value,password:form.password.value});form.reset();show(true)}catch(err){errorBox.textContent=err.message==='invalid_credentials'?'Credenziali non valide.':err.message;errorBox.classList.remove('hidden')}finally{submit.disabled=false;submit.textContent='Accedi'}});
+document.querySelector('#logout').addEventListener('click',async()=>{try{await api('logout')}finally{show(false)}});
+api('status').then(d=>show(d.authenticated)).catch(()=>show(false));
+</script>
+</body>
+</html>
