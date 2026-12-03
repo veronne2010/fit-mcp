@@ -403,13 +403,14 @@ async def lifespan(app: Starlette):
     if len(token) < 24:
         raise RuntimeError("FITWX_MCP_TOKEN deve essere configurato con almeno 24 caratteri")
     srv, v2 = core.build_mcp("0.0.0.0", int(os.getenv("FITWX_MCP_PORT", "8765")))
-    mcp_app = srv.streamable_http_app(stateless_http=True, json_response=True, host="0.0.0.0") if v2 else srv.streamable_http_app()
-    mcp_app = core.TokenMiddleware(mcp_app, token)
-    app.state.mcp_app = mcp_app
+    # Conserva l'app Starlette originale per il lifespan MCP. TokenMiddleware è
+    # un ASGI wrapper puro e non espone .router.
+    raw_mcp_app = srv.streamable_http_app(stateless_http=True, json_response=True, host="0.0.0.0") if v2 else srv.streamable_http_app()
+    app.state.mcp_app = core.TokenMiddleware(raw_mcp_app, token)
     log.info("FitWxMCP Web %s avviato; dati in %s", core.VERSION, root)
     try:
-        # Avvia anche il lifespan interno di FastMCP (session manager/streamable HTTP).
-        async with mcp_app.router.lifespan_context(mcp_app):
+        # Il lifespan appartiene all'app MCP originale, prima del wrapper Bearer.
+        async with raw_mcp_app.router.lifespan_context(raw_mcp_app):
             # Le funzioni serverless non devono avviare aggiornamenti in background.
             yield
     finally:

@@ -14,7 +14,7 @@ Il filesystem locale è usato esclusivamente come area temporanea durante l'elab
 - `webapp.py`: API web, autenticazione, endpoint meteo/FIT e server MCP.
 - `fitwx_core.py`: motore FitWxMCP originale.
 - `fitwx_platform.py`: adattatori PostgreSQL e S3.
-- `api/router.py`: entrypoint ASGI Vercel.
+- `api/router.py` + `api/index.py`: router ASGI e entrypoint Python convenzionale Vercel.
 - `pyproject.toml`, `requirements.txt`, `vercel.json`: runtime e deploy.
 
 ## Deploy su Vercel
@@ -23,7 +23,9 @@ Il filesystem locale è usato esclusivamente come area temporanea durante l'elab
 2. Prima di confermare le modifiche, conserva i valori delle variabili già impostate nel progetto Vercel. Il pacchetto usa gli stessi nomi: `DATABASE_URL`, `FITWX_STORAGE_BUCKET`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `UI_USERNAME`, `UI_PASSWORD_HASH`, `UI_SESSION_SECRET`, `FITWX_MCP_TOKEN`.
 3. Verifica che `FITWX_STORAGE_BUCKET` sia il bucket privato già creato (`fitmcp-files`) e che le credenziali S3 abbiano accesso a quel bucket.
 4. Fai commit e push su `main` da GitHub Desktop. Vercel avvierà il deploy.
-5. Al primo avvio, il backend crea automaticamente le tabelle `fitwx_fit`, `fitwx_cache`, `fitwx_cache_history`, `fitwx_settings` e `fitwx_logs` in Neon. Non serve eseguire SQL manualmente.
+5. L’entrypoint usa `api/index.py`, il percorso standard delle Python Functions Vercel; non è richiesto un entrypoint personalizzato in `pyproject.toml`. La creazione dello schema Neon è protetta da un advisory lock PostgreSQL, così le istanze serverless non tentano di creare contemporaneamente gli stessi tipi/tabella.
+
+Al primo avvio, il backend crea automaticamente le tabelle `fitwx_fit`, `fitwx_cache`, `fitwx_cache_history`, `fitwx_settings` e `fitwx_logs` in Neon. Non serve eseguire SQL manualmente.
 
 **Non inserire segreti nel repository** e non sostituire i valori Vercel con quelli segnaposto di `.env.example`.
 

@@ -41,6 +41,9 @@ def _init():
     with _init_lock:
         if _initialized: return
         with _db() as c:
+            # Serializza l'inizializzazione anche tra diverse Function Vercel:
+            # il lock Python locale non protegge processi/istanze differenti.
+            c.execute("SELECT pg_advisory_xact_lock(%s)", (734829105,))
             c.execute("CREATE TABLE IF NOT EXISTS fitwx_fit (id BIGSERIAL PRIMARY KEY, sha256 TEXT UNIQUE NOT NULL, name TEXT NOT NULL, size BIGINT NOT NULL, imported_at TEXT NOT NULL, sport TEXT, sub_sport TEXT, start_time TEXT, duration_s DOUBLE PRECISION, distance_m DOUBLE PRECISION, records BIGINT, summary JSONB NOT NULL, fit_path TEXT NOT NULL, xml_path TEXT NOT NULL)")
             c.execute("CREATE TABLE IF NOT EXISTS fitwx_cache (key TEXT PRIMARY KEY, source TEXT NOT NULL, fetched_at DOUBLE PRECISION NOT NULL, path TEXT NOT NULL, ext TEXT NOT NULL, size BIGINT NOT NULL)")
             c.execute("CREATE INDEX IF NOT EXISTS fitwx_cache_fetched_idx ON fitwx_cache(fetched_at DESC)")
