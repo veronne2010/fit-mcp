@@ -1,25 +1,13 @@
-# Aggiornamento correttivo 1.1.1
+# Aggiornamento correttivo 1.1.2
 
-Questa versione corregge i due errori emersi nei log Vercel:
+Questa versione corregge il routing della 1.1.1. La rewrite globale verso `/api/index` faceva arrivare a Starlette il percorso di destinazione e poteva inviare le richieste web al mount MCP, che risponde `Unauthorized` senza Bearer token.
 
-- Il lifespan MCP viene eseguito sull'app Starlette originale, prima del wrapper `TokenMiddleware`. Il wrapper ASGI non possiede `.router`.
-- La creazione delle tabelle Neon è serializzata con `pg_advisory_xact_lock`, anche tra istanze/serverless processi differenti.
-- L'entrypoint Vercel è `api/index.py`, convenzionale; rimosso `tool.vercel.entrypoint` personalizzato dal `pyproject.toml`.
+## Modifiche
+- Aggiunto `index.py` nella root come entrypoint ASGI riconosciuto da Vercel.
+- Rimossa la funzione `api/index.py`.
+- Rimossa la rewrite globale da `vercel.json`: l'applicazione riceve il percorso originale (`/`, `/api/ui/`, `/api/dashboard`, `/mcp`).
+- Impostato il limite `maxDuration` sulla funzione root.
+- Versione web aggiornata a 1.1.2.
 
-## Sostituire
-
-- `webapp.py`
-- `fitwx_platform.py`
-- `pyproject.toml`
-- `vercel.json`
-- `README.md`
-
-## Aggiungere
-
-- `api/index.py`
-
-Non cambiare le variabili d'ambiente. Mantieni gli altri file già presenti.
-
-## Rimozione entrypoint precedenti
-
-Se sono ancora presenti, elimina `api/ui.py` e `api/mcp.py` (erano gli endpoint provvisori precedenti). Non eliminare `api/router.py` né `api/__init__.py`.
+## Installazione
+Estrai il pacchetto direttamente nella root del repository `fit-mcp`, sovrascrivendo i file. Verifica che `api/index.py` non esista più e che `index.py` sia nella root accanto a `webapp.py`. Non modificare le variabili d'ambiente. Esegui commit e push su `main`, quindi controlla i Runtime Logs del nuovo deployment.

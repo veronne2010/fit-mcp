@@ -43,7 +43,7 @@ import fitdecode
 import httpx
 
 APP = "FitWxMCP"
-VERSION = "1.0.0"
+VERSION = "1.1.2"
 DEFAULT_PORT = 8765
 DEFAULT_CHARS = 60_000          # dimensione pagina per le risposte lunghe
 log = logging.getLogger("fitwx")
