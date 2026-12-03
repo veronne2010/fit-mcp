@@ -1,0 +1,1 @@
+"""FitWxMCP Vercel application package."""

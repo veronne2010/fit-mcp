@@ -4,5 +4,11 @@
     "api/router.py": {
       "maxDuration": 60
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/router"
+    }
+  ]
 }
