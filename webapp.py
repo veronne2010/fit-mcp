@@ -122,14 +122,40 @@ async def auth(request: Request):
     except Exception:
         return _error("invalid_json", 400)
     action = body.get("action")
+    
     if action == "login":
         username = os.getenv("FITWX_UI_USERNAME") or os.getenv("UI_USERNAME") or "admin"
-        if not hmac.compare_digest(str(body.get("username", "")), username) or not _password_ok(str(body.get("password", ""))):
+
+        username_input = str(body.get("username", ""))
+        password_input = str(body.get("password", ""))
+
+        username_ok = hmac.compare_digest(username_input, username)
+        password_ok = _password_ok(password_input)
+
+        log.warning(
+            "AUTH_DIAGNOSTIC username_ok=%s password_ok=%s "
+            "hash_present=%s plain_password_present=%s username_source=%s",
+            username_ok,
+            password_ok,
+            bool(os.getenv("UI_PASSWORD_HASH")),
+            os.getenv("FITWX_UI_PASSWORD") is not None,
+            "FITWX_UI_USERNAME" if os.getenv("FITWX_UI_USERNAME")
+            else "UI_USERNAME" if os.getenv("UI_USERNAME") else "default",
+        )
+
+        if not username_ok or not password_ok:
             return _error("invalid_credentials", 401)
+
         response = _ok({"authenticated": True, "username": username})
-        response.set_cookie(COOKIE, _new_session(username), max_age=SESSION_SECONDS, httponly=True,
-                            secure=request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https",
-                            samesite="strict", path="/")
+        response.set_cookie(
+            COOKIE,
+            _new_session(username),
+            max_age=SESSION_SECONDS,
+            httponly=True,
+            secure=request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https",
+            samesite="strict",
+            path="/",
+        )
         return response
     if action == "logout":
         response = _ok({"authenticated": False})
