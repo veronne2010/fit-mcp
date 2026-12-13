@@ -1,15 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/api/index"
-    }
-  ],
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
   "functions": {
-    "api/index.py": {
-      "maxDuration": 300,
-      "excludeFiles": "{skill/**,docs/**,tests/**,README.md}"
-    }
+    "api/index.py": { "maxDuration": 300, "excludeFiles": "{skill/**,docs/**,tests/**,README.md}" }
   }
 }
