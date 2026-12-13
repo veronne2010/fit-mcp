@@ -1,4 +1,2 @@
-"""Root ASGI entrypoint for Vercel; preserves incoming URL paths."""
-from api.router import app
-
-__all__ = ["app"]
+# Entrypoint Vercel (runtime Python): espone l'app ASGI come `app`.
+from fitwx.webapp import app  # noqa: F401
