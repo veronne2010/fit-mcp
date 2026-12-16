@@ -13,6 +13,8 @@ import os
 import re
 import threading
 
+import httpx
+
 from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 
@@ -71,6 +73,10 @@ async def bg(fn, *a, **k):
         return await asyncio.to_thread(fn, *a, **k)
     except (ValueError, KeyError, LookupError) as e:
         raise HTTPException(400, str(e))
+    except core.StorageError as e:
+        raise HTTPException(502, f"Storage non disponibile: {e}")
+    except httpx.HTTPError as e:
+        raise HTTPException(502, f"Fonte meteo non raggiungibile: {type(e).__name__}")
 
 
 @api.get("/", response_class=HTMLResponse)
@@ -82,7 +88,8 @@ async def index():
 @api.get("/health")
 async def health():
     return {"ok": True, "version": core.VERSION, "token_configured": bool(_token()),
-            "blob_configured": bool(os.environ.get("BLOB_READ_WRITE_TOKEN") or os.environ.get("BLOB_STORE_ID"))}
+            "storage_configured": core.b2_configured(),
+            "storage_missing_vars": [v for v in core.B2_VARS if not os.environ.get(v)]}
 
 
 @api.get("/api/status", dependencies=[Depends(auth)])

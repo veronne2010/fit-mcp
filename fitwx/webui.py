@@ -18,7 +18,7 @@ button.sec{background:transparent;color:var(--fg);border:1px solid var(--line)}b
 button:disabled{opacity:.5;cursor:wait}
 input,select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-.scroll{overflow:auto;max-height:420px}.mut{color:var(--mut)}.ok{color:var(--ok)}.err{color:var(--err)}
+.scroll{overflow:auto;max-height:420px}.mut{color:var(--mut)}.ok{color:var(--ok)}.err{color:var(--err)}.empty{color:#b7791f}
 code,pre{background:var(--code);border-radius:6px;font:12.5px/1.45 ui-monospace,Consolas,monospace}code{padding:2px 6px;word-break:break-all}
 pre{padding:10px;overflow:auto;max-height:300px;margin:8px 0 0;white-space:pre-wrap}
 .drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--mut)}.drop.on{border-color:var(--acc);color:var(--fg)}
@@ -51,7 +51,7 @@ pre{padding:10px;overflow:auto;max-height:300px;margin:8px 0 0;white-space:pre-w
 <div class="btns"><button id="upd">Aggiorna ora (attendi)</button><button class="sec" id="stz">Mostra stazioni provincia</button><button class="sec" id="syl">Scarica tutto LaMMA</button><button class="sec" id="sym">Scarica meteoAM Toscana</button></div>
 <pre id="log" class="hide"></pre><div class="scroll hide" id="stations" style="margin-top:12px"></div></section>
 
-<section class="card"><h2>Dati salvati</h2><div class="row"><button class="sec" id="cch">Elenco snapshot</button><span class="mut">Tutto ciò che viene scaricato resta su Vercel Blob (privato).</span></div><div class="scroll hide" id="cache" style="margin-top:10px"></div></section>
+<section class="card"><h2>Dati salvati</h2><div class="row"><button class="sec" id="cch">Elenco snapshot</button><span class="mut">Tutto ciò che viene scaricato resta su Backblaze B2 (bucket privato).</span></div><div class="scroll hide" id="cache" style="margin-top:10px"></div></section>
 </div></main>
 <script>
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -65,7 +65,7 @@ function say(t,cls){const l=$('#log');l.classList.remove('hide');l.insertAdjacen
 function busy(b,on){b.disabled=on}
 async function start(){
  try{const st=await J('/api/status');$('#login').classList.add('hide');$('#app').classList.remove('hide');$('#logout').classList.remove('hide');
-  $('#ver').textContent='v'+st.version;$('#backend').textContent='storage: '+st.backend;
+  $('#ver').textContent='v'+st.version;$('#backend').textContent='storage: '+st.backend+(st.storage_ok?'':' (NON RAGGIUNGIBILE)');
   const o=location.origin;$('#u1').textContent=o+'/mcp/'+TOKEN;$('#u2').textContent=o+'/mcp';$('#u3').textContent=`claude mcp add --transport http fit-meteo ${o}/mcp --header "Authorization: Bearer ${TOKEN}"`;
   const sel=$('#prov');sel.innerHTML='<option value="">Tutte le province</option>'+Object.entries(st.provinces).map(([k,v])=>`<option value="${k}">${k} — ${esc(v)}</option>`).join('');
   sel.value=st.settings.province||'';$('#place').value=st.settings.place||'';await loadFit()}
@@ -85,14 +85,14 @@ $('#upd').onclick=async function(){busy(this,true);$('#log').classList.remove('h
  try{const r=await api('/api/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({province:$('#prov').value,place:$('#place').value})});
   const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
   for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);if(!line.trim())continue;const m=JSON.parse(line);
-   if(m.done){say(m.error?('ERRORE: '+m.error):`Completato: ${m.ok}/${m.total} passaggi in ${m.seconds} s. Dati salvati.`,m.error?'err':'ok')}
-   else if(m.state==='in corso')say(`[${m.i}/${m.n}] ${m.step} …`);else say(`      → ${m.state}: ${m.detail}`,m.state==='OK'?'ok':'err')}}}
+   if(m.done){say(m.error?('ERRORE: '+m.error):`Completato in ${m.seconds} s: ${m.ok} con dati, ${m.empty||0} vuoti (acquisizione riuscita ma senza dati), ${m.errors||0} errori su ${m.total} passaggi.`,m.error?'err':'ok')}
+   else if(m.state==='in corso')say(`[${m.i}/${m.n}] ${m.step} …`);else say(`      → ${m.state}: ${m.detail}`,m.state==='OK'?'ok':(m.state==='VUOTO'?'empty':'err'))}}}
  catch(e){say(e.message,'err')}busy(this,false)};
 for(const [id,what] of [['#syl','lamma'],['#sym','meteoam']])$(id).onclick=async function(){busy(this,true);$('#log').classList.remove('hide');say('Sync '+what+' in corso… (può richiedere fino a 1-2 minuti)');
  try{const r=await J('/api/sync/'+what,{method:'POST'});say(JSON.stringify(r).slice(0,400),'ok')}catch(e){say(e.message,'err')}busy(this,false)};
 $('#stz').onclick=async function(){busy(this,true);const box=$('#stations');box.classList.remove('hide');box.innerHTML='<span class="mut">Lettura in corso…</span>';
  try{const d=await J('/api/stations?province='+encodeURIComponent($('#prov').value||'tutte'));
-  box.innerHTML=`<p class="mut">Provincia <b>${esc(d.province)}</b> · ${d.stations_distinct} stazioni · ${esc(d.generated)} · ${esc(d.source)}</p>`+d.tables.map(t=>`<h2 style="margin-top:14px">${esc(t.kind)} <span class="mut" style="font-weight:400">${esc(t.reference||'')} · filtro: ${esc(t.filter)} · ${t.rows.length}/${t.rows_total} righe</span></h2><table><thead><tr>${t.header.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('')+(Object.keys(d.errors||{}).length?`<p class="err">Errori: ${esc(JSON.stringify(d.errors))}</p>`:'')}
+  box.innerHTML=`<p class="mut">Provincia <b>${esc(d.province)}</b> · ${d.stations_distinct} stazioni con dati · ${esc(d.generated)} · ${esc(d.source)}</p>`+(d.status==='empty'?`<p class="empty">Nessun dato live dal CFR per questa provincia (acquisizione riuscita, dati non presenti). Anagrafica SIR: ${d.sir_registry_province?d.sir_registry_province.count:0} stazioni senza valori. Diagnostica: ${esc(JSON.stringify(d.diagnostics||[]).slice(0,600))}</p>`:'')+d.tables.map(t=>`<h2 style="margin-top:14px">${esc(t.kind)} <span class="mut" style="font-weight:400">${esc(t.reference||'')} · filtro: ${esc(t.filter)} · ${t.rows.length}/${t.rows_total} righe</span></h2><table><thead><tr>${t.header.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('')+(Object.keys(d.errors||{}).length?`<p class="err">Errori: ${esc(JSON.stringify(d.errors))}</p>`:'')}
  catch(e){box.innerHTML=`<span class="err">${esc(e.message)}</span>`}busy(this,false)};
 $('#cch').onclick=async()=>{const d=await J('/api/cache');const b=$('#cache');b.classList.remove('hide');b.innerHTML='<table><thead><tr><th>Chiave</th><th>Fonte</th><th>Aggiornato (UTC)</th><th>Byte</th></tr></thead><tbody>'+d.items.map(i=>`<tr><td>${esc(i.key)}</td><td>${esc(i.source)}</td><td>${esc(String(i.fetched_at).replace('T',' ').replace('Z',''))}</td><td>${i.size}</td></tr>`).join('')+'</tbody></table>'};
 document.addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.copy;if(id){navigator.clipboard.writeText($('#'+id).textContent);e.target.textContent='Copiato';setTimeout(()=>e.target.textContent='Copia',1500)}});
