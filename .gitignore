@@ -4,3 +4,5 @@
 __pycache__/
 data/
 *.pyc
+.env*
+migration_report.json
