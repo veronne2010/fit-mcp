@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f7f5">
-    <meta name="description" content="FitWx MCP unisce attività FIT archiviate, previsioni meteo e dati delle stazioni in un server MCP per Claude, con storage privato su Backblaze B2.">
-    <meta property="og:title" content="FitWx — Il meteo incontra il movimento">
+    <meta name="description" content="FitMCP MCP unisce attività FIT archiviate, previsioni meteo e dati delle stazioni in un server MCP per Claude, con storage privato su Backblaze B2.">
+    <meta property="og:title" content="FitMCP — Il meteo incontra il movimento">
     <meta property="og:description" content="Un archivio FIT privato e un server MCP per pianificare le uscite con il meteo dalla tua parte.">
     <meta property="og:type" content="website">
-    <title>FitWx — Il meteo incontra il movimento</title>
+    <title>FitMCP — Il meteo incontra il movimento</title>
     <style>
       :root {
         color-scheme: light;
@@ -89,7 +89,7 @@
   </head>
   <body>
     <header class="topbar wrap">
-      <a class="brand" href="#top" aria-label="FitWx, torna all'inizio"><span class="mark" aria-hidden="true">F</span>FitWx</a>
+      <a class="brand" href="#top" aria-label="FitMCP, torna all'inizio"><span class="mark" aria-hidden="true">F</span>FitMCP</a>
       <nav class="nav" aria-label="Navigazione principale"><a href="#funzioni">Funzioni</a><a href="#collega">Collega Claude</a><a href="https://github.com/veronne2010/fit-mcp" target="_blank" rel="noreferrer">GitHub ↗</a></nav>
     </header>
     <main id="top" class="wrap">
@@ -119,14 +119,14 @@
         </div>
       </section>
       <section class="connect" id="collega" aria-labelledby="connect-title">
-        <div><span class="eyebrow">Collegamento in pochi passaggi</span><h2 id="connect-title">I tuoi dati. Le tue domande.</h2><p>FitWx mette a disposizione 32 strumenti MCP e conserva attività e snapshot meteo in un bucket privato Backblaze B2.</p></div>
+        <div><span class="eyebrow">Collegamento in pochi passaggi</span><h2 id="connect-title">I tuoi dati. Le tue domande.</h2><p>FitMCP mette a disposizione 32 strumenti MCP e conserva attività e snapshot meteo in un bucket privato Backblaze B2.</p></div>
         <a class="button" href="https://github.com/veronne2010/fit-mcp#4-collegare-claude" target="_blank" rel="noreferrer">Guida al collegamento ↗</a>
       </section>
       <section class="setup" aria-label="Prerequisiti di configurazione">
         <article class="setup-card"><h3>1. Configura il progetto</h3><p>Imposta le variabili di ambiente <code>MCP_TOKEN</code> e <code>B2_*</code> nel progetto Vercel, poi pubblica l'applicazione.</p></article>
         <article class="setup-card"><h3>2. Aggiungi il connettore MCP</h3><p>In Claude, usa l'URL del tuo deploy <code>https://tuo-progetto.vercel.app/mcp/TOKEN</code>. L'URL contiene un segreto: trattalo come una password.</p></article>
       </section>
-      <footer class="footer"><span>FitWx MCP · Organizza le uscite con il meteo dalla tua parte.</span><span>Open source · <a class="text-link" href="https://github.com/veronne2010/fit-mcp" target="_blank" rel="noreferrer">veronne2010/fit-mcp</a></span></footer>
+      <footer class="footer"><span>FitMCP MCP · Organizza le uscite con il meteo dalla tua parte.</span><span>Open source · <a class="text-link" href="https://github.com/veronne2010/fit-mcp" target="_blank" rel="noreferrer">veronne2010/fit-mcp</a></span></footer>
     </main>
   </body>
 </html>
