@@ -1,4 +1,4 @@
-# FitWx MCP per Vercel — connettore remoto + sito web (storage: Backblaze B2)
+# FitMCP per Vercel — connettore MCP + sito web
 
 Un progetto Vercel che offre: un **sito web** (caricamento FIT, impostazioni, aggiornamento meteo/stazioni), un **server MCP** pubblico (`/mcp`, protetto da token) da collegare a Claude, e la **persistenza permanente su Backblaze B2** (bucket privato, API S3).
 
