@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f5">
+    <meta name="description" content="FitMCP MCP unisce attività FIT archiviate, previsioni meteo e dati delle stazioni in un server MCP per Claude, con storage privato su Backblaze B2.">
+    <meta property="og:title" content="FitMCP — Il meteo incontra il movimento">
+    <meta property="og:description" content="Un archivio FIT privato e un server MCP per pianificare le uscite con il meteo dalla tua parte.">
+    <meta property="og:type" content="website">
+    <title>FitMCP — Il meteo incontra il movimento</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f7f5;
+        --paper: #ffffff;
+        --ink: #17251f;
+        --muted: #68766f;
+        --line: #dfe6e0;
+        --green: #18744b;
+        --green-light: #cce6d5;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      a { color: inherit; }
+      .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+      .topbar { display: flex; align-items: center; justify-content: space-between; min-height: 68px; border-bottom: 1px solid var(--line); }
+      .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 19px; font-weight: 750; letter-spacing: -.04em; }
+      .mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: var(--green); color: var(--paper); font-size: 15px; }
+      .nav { display: flex; align-items: center; gap: 24px; font-size: 14px; }
+      .nav a { color: var(--muted); text-decoration: none; }
+      .nav a:hover, .text-link:hover { color: var(--green); }
+      .button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; padding: 0 18px; border: 1px solid var(--green); border-radius: 9px; background: var(--green); color: var(--paper); font-weight: 650; text-decoration: none; transition: transform .18s ease, background .18s ease; }
+      .button:hover { transform: translateY(-1px); background: #125d3b; color: var(--paper); }
+      .button.secondary { border-color: var(--line); background: transparent; color: var(--ink); }
+      .button.secondary:hover { background: var(--paper); }
+      .hero { display: grid; grid-template-columns: 1.04fr .96fr; align-items: center; gap: 64px; padding-block: 76px 82px; }
+      .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--green); font-size: 12px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+      .eyebrow::before { width: 20px; height: 1px; background: currentColor; content: ""; }
+      h1 { max-width: 640px; margin: 20px 0 18px; font-size: clamp(46px, 6vw, 72px); line-height: .99; letter-spacing: -.07em; }
+      h1 em { color: var(--green); font-style: normal; }
+      .intro { max-width: 510px; color: var(--muted); font-size: 19px; line-height: 1.65; }
+      .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
+      .hero-note { margin-top: 20px; color: var(--muted); font-size: 13px; }
+      .weather-card { overflow: hidden; padding: 26px; border-radius: 20px; background: var(--ink); color: var(--paper); box-shadow: 0 22px 60px rgb(23 37 31 / 13%); }
+      .card-top { display: flex; align-items: center; justify-content: space-between; color: #d0ded4; font-size: 12px; letter-spacing: .06em; }
+      .demo-tag { margin-top: 27px; color: #aebeb3; font-size: 11px; letter-spacing: .12em; }
+      .temperature { margin-top: 12px; font-size: 68px; font-weight: 650; line-height: 1; letter-spacing: -.07em; }
+      .temperature span { color: var(--green-light); font-size: 28px; vertical-align: top; }
+      .weather-copy { margin-top: 9px; color: #d0ded4; }
+      .forecast { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; padding-top: 18px; border-top: 1px solid #46564d; }
+      .forecast div { display: grid; gap: 6px; color: #d0ded4; font-size: 12px; }
+      .forecast strong { color: var(--paper); font-size: 16px; }
+      .card-foot { display: flex; align-items: center; gap: 8px; margin-top: 21px; color: #aebeb3; font-size: 12px; }
+      .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-light); }
+      .section { padding-block: 20px 68px; }
+      .section-title { max-width: 650px; margin: 0 0 22px; font-size: clamp(26px, 3vw, 34px); line-height: 1.15; letter-spacing: -.05em; }
+      .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .feature { min-height: 208px; padding: 22px; border-top: 2px solid var(--green); border-radius: 0 0 14px 14px; background: var(--paper); }
+      .feature-label { color: var(--green); font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; }
+      .feature h3 { margin: 17px 0 8px; font-size: 18px; letter-spacing: -.035em; }
+      .feature p { margin: 0; color: var(--muted); font-size: 14px; }
+      .connect { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 28px; padding: 30px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+      .connect h2 { margin: 10px 0 6px; font-size: 25px; letter-spacing: -.05em; }
+      .connect p { max-width: 640px; margin: 0; color: var(--muted); }
+      .setup { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+      .setup-card { padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+      .setup-card h3 { margin: 0 0 10px; font-size: 16px; }
+      .setup-card p { margin: 0; color: var(--muted); font-size: 14px; }
+      code { overflow-wrap: anywhere; padding: 2px 5px; border-radius: 4px; background: #edf2ee; color: var(--ink); font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .footer { display: flex; justify-content: space-between; gap: 16px; padding-block: 22px 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+      .text-link { color: var(--ink); font-weight: 650; text-decoration: none; }
+      @media (max-width: 780px) {
+        .wrap { width: min(100% - 36px, 560px); }
+        .nav { gap: 14px; }
+        .nav a:first-child { display: none; }
+        .hero { grid-template-columns: 1fr; gap: 32px; padding-block: 48px 60px; }
+        h1 { font-size: clamp(46px, 13vw, 64px); }
+        .intro { font-size: 17px; }
+        .features { grid-template-columns: 1fr; }
+        .feature { min-height: auto; }
+        .connect { grid-template-columns: 1fr; padding: 24px; }
+        .setup { grid-template-columns: 1fr; }
+        .footer { flex-direction: column; }
+      }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; } }
+    </style>
+  </head>
+  <body>
+    <header class="topbar wrap">
+      <a class="brand" href="#top" aria-label="FitMCP, torna all'inizio"><span class="mark" aria-hidden="true">F</span>FitMCP</a>
+      <nav class="nav" aria-label="Navigazione principale"><a href="#funzioni">Funzioni</a><a href="#collega">Collega Claude</a><a href="https://github.com/veronne2010/fit-mcp" target="_blank" rel="noreferrer">GitHub ↗</a></nav>
+    </header>
+    <main id="top" class="wrap">
+      <section class="hero" aria-labelledby="hero-title">
+        <div>
+          <span class="eyebrow">Il meteo incontra il movimento</span>
+          <h1 id="hero-title">Ogni uscita,<br><em>al momento giusto.</em></h1>
+          <p class="intro">Le tue attività FIT, le previsioni e le stazioni meteo, insieme in un assistente che conosce il tuo archivio sportivo.</p>
+          <div class="actions"><a class="button" href="#collega">Scopri come collegarlo <span aria-hidden="true">&nbsp;→</span></a><a class="button secondary" href="https://github.com/veronne2010/fit-mcp" target="_blank" rel="noreferrer">Esplora il repository</a></div>
+          <p class="hero-note">Server MCP stateless · Storage privato su Backblaze B2</p>
+        </div>
+        <aside class="weather-card" aria-label="Esempio illustrativo di riepilogo meteo e attività">
+          <div class="card-top"><span>METEO PER LA PROSSIMA USCITA</span><span aria-hidden="true">↗</span></div>
+          <div class="demo-tag">ANTEPRIMA · DATI D’ESEMPIO</div>
+          <div class="temperature">18<span>°</span></div>
+          <div class="weather-copy">Previsioni e attività, nello stesso contesto</div>
+          <div class="forecast"><div><span>Mattina</span><strong>16°</strong><span>Vento 8 km/h</span></div><div><span>Mezzogiorno</span><strong>20°</strong><span>Vento 11 km/h</span></div><div><span>Attività</span><strong>12,4 km</strong><span>Ultima corsa</span></div></div>
+          <div class="card-foot"><span class="dot" aria-hidden="true"></span>Un quadro, più fonti meteo</div>
+        </aside>
+      </section>
+      <section class="section" id="funzioni" aria-labelledby="features-title">
+        <h2 class="section-title" id="features-title">Dal file FIT alla prossima decisione.</h2>
+        <div class="features">
+          <article class="feature"><span class="feature-label">ARCHIVIO ATTIVITÀ</span><h3>Il tuo storico, pronto all'uso</h3><p>Importa attività FIT, consulta riepiloghi e percorsi e ritrova i file archiviati senza ricaricarli a ogni domanda.</p></article>
+          <article class="feature"><span class="feature-label">METEO IN CONTESTO</span><h3>Fonti diverse, dati chiari</h3><p>Interroga previsioni, METAR, allerte e stazioni. I dati non disponibili sono distinti dagli errori tecnici.</p></article>
+          <article class="feature"><span class="feature-label">SERVER MCP</span><h3>Parlane con Claude</h3><p>Collega Claude al server MCP e chiedi riepiloghi, confronti e condizioni meteo usando il tuo archivio.</p></article>
+        </div>
+      </section>
+      <section class="connect" id="collega" aria-labelledby="connect-title">
+        <div><span class="eyebrow">Collegamento in pochi passaggi</span><h2 id="connect-title">I tuoi dati. Le tue domande.</h2><p>FitMCP mette a disposizione 32 strumenti MCP e conserva attività e snapshot meteo in un bucket privato Backblaze B2.</p></div>
+        <a class="button" href="https://github.com/veronne2010/fit-mcp#4-collegare-claude" target="_blank" rel="noreferrer">Guida al collegamento ↗</a>
+      </section>
+      <section class="setup" aria-label="Prerequisiti di configurazione">
+        <article class="setup-card"><h3>1. Configura il progetto</h3><p>Imposta le variabili di ambiente <code>MCP_TOKEN</code> e <code>B2_*</code> nel progetto Vercel, poi pubblica l'applicazione.</p></article>
+        <article class="setup-card"><h3>2. Aggiungi il connettore MCP</h3><p>In Claude, usa l'URL del tuo deploy <code>https://tuo-progetto.vercel.app/mcp/TOKEN</code>. L'URL contiene un segreto: trattalo come una password.</p></article>
+      </section>
+      <br />
+      <footer class="footer"><span>FitMCP MCP · Organizza le uscite con il meteo dalla tua parte.</span><span>Open source · <a class="text-link" href="https://github.com/veronne2010/fit-mcp" target="_blank" rel="noreferrer">veronne2010/fit-mcp</a></span></footer>
+    </main>
+  </body>
+</html>

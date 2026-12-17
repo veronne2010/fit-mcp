@@ -1,3 +1,0 @@
-# Solo per migrare da Vercel Blob (non serve al funzionamento dell'app)
-vercel>=0.5
-boto3>=1.36
